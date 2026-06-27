@@ -1,0 +1,7 @@
+{
+  "port": 8787,
+  "twitch": "your_twitch_username",
+  "kick": { "slug": "your_kick_slug", "chatroomId": 0 },
+  "tiktok": "your_tiktok_username",
+  "youtube": "@your_youtube_handle"
+}

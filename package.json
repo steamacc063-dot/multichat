@@ -1,0 +1,15 @@
+{
+  "name": "multichat",
+  "version": "1.0.0",
+  "description": "Merge TikTok, Twitch, Kick and YouTube live chat into one Twitch-style overlay for OBS.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "tmi.js": "^1.8.5",
+    "tiktok-live-connector": "^1.2.2",
+    "youtube-chat": "^2.2.0",
+    "ws": "^8.18.0"
+  }
+}

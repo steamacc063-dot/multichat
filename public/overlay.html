@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MultiChat Overlay</title>
+<style>
+  :root {
+    --twitch: #9146ff;
+    --youtube: #ff0000;
+    --kick: #53fc18;
+    --tiktok: #fe2c55;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: transparent;            /* OBS shows whatever is behind */
+    font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+  }
+  #chat {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 6px;
+    max-height: 100vh;
+  }
+  .msg {
+    background: rgba(24, 24, 27, 0.72);
+    border-radius: 8px;
+    padding: 6px 10px 7px;
+    line-height: 1.35;
+    color: #efeff1;
+    font-size: 15px;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    animation: pop 0.18s ease-out;
+    border-left: 3px solid #555;
+  }
+  .msg.twitch  { border-left-color: var(--twitch); }
+  .msg.youtube { border-left-color: var(--youtube); }
+  .msg.kick    { border-left-color: var(--kick); }
+  .msg.tiktok  { border-left-color: var(--tiktok); }
+
+  .badge {
+    display: inline-block;
+    width: 16px; height: 16px;
+    line-height: 16px;
+    text-align: center;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .badge.twitch  { background: var(--twitch); }
+  .badge.youtube { background: var(--youtube); }
+  .badge.kick    { background: var(--kick); color: #000; }
+  .badge.tiktok  { background: #000; }
+
+  .user { font-weight: 700; margin-right: 2px; }
+  .user::after { content: ":"; color: #adadb8; font-weight: 700; }
+  .text { color: #efeff1; }
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+  <div id="chat"></div>
+  <script>
+    const MAX_MESSAGES = 40;
+    const LABEL = { twitch: 'T', youtube: 'Y', kick: 'K', tiktok: 'TT' };
+    const chat = document.getElementById('chat');
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function addMessage(m) {
+      const el = document.createElement('div');
+      el.className = 'msg ' + m.platform;
+      const userStyle = m.color ? ' style="color:' + esc(m.color) + '"' : '';
+      el.innerHTML =
+        '<span class="badge ' + m.platform + '">' + LABEL[m.platform] + '</span>' +
+        '<span class="user"' + userStyle + '>' + esc(m.user) + '</span> ' +
+        '<span class="text">' + esc(m.message) + '</span>';
+      chat.appendChild(el);
+      while (chat.children.length > MAX_MESSAGES) chat.removeChild(chat.firstChild);
+    }
+
+    function connect() {
+      const ws = new WebSocket('ws://' + location.host);
+      ws.onmessage = (ev) => {
+        try { addMessage(JSON.parse(ev.data)); } catch (_) {}
+      };
+      ws.onclose = () => setTimeout(connect, 2000);
+      ws.onerror = () => ws.close();
+    }
+    connect();
+  </script>
+</body>
+</html>
